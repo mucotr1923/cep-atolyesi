@@ -1,0 +1,17 @@
+{
+  "name": "Cep Atölyesi",
+  "short_name": "Cep Atölyesi",
+  "description": "Fotoğraf sıkıştırma, boyutlandırma, kırpma, JPG/PNG/WebP dönüştürme, PDF ve ZIP oluşturma — tamamen tarayıcıda.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
