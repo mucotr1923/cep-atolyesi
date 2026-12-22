@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cep Atölyesi · Pocket Workshop</title>
+<meta name="description" content="Cep Atölyesi / Pocket Workshop: compress, resize, crop, convert photos and merge them into PDF or ZIP — entirely in your browser.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cep Atölyesi">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34"><rect x="3" y="3" width="42" height="42" rx="11" fill="#0f766e"/><rect x="10" y="13" width="20" height="22" rx="3" fill="#fff" opacity=".92"/><circle cx="25" cy="20" r="3" fill="#0f766e"/><path d="M10 29l6-6 5 5 4-4 5 5v6H10z" fill="#14b8a6"/><path d="M31 8l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fbbf24"/></svg>
+    </div>
+    <div>
+      <h1 data-i18n="appName">Cep Atölyesi</h1>
+      <p class="tagline" data-i18n="tagline">Fotoğraflarını telefonunda sıkıştır, boyutlandır, dönüştür ve tek dokunuşla PDF ya da ZIP yap.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="lang-switch" role="group" aria-label="TR / EN">
+      <button type="button" id="langTr" class="lang-btn" data-set-lang="tr">TR</button>
+      <button type="button" id="langEn" class="lang-btn" data-set-lang="en">EN</button>
+    </div>
+    <button type="button" id="themeBtn" class="icon-btn" aria-label="Koyu tema">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </button>
+    <button type="button" id="installBtn" class="btn btn-small" hidden data-i18n="installApp">Ana ekrana ekle</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card" aria-labelledby="addPhotosTitle">
+    <h2 id="addPhotosTitle" data-i18n="addPhotos">Fotoğraf ekle</h2>
+    <div id="dropZone" class="dropzone" tabindex="0">
+      <p data-i18n="dropHint">Fotoğrafları buraya sürükleyip bırakabilir ya da aşağıdaki düğmeyle seçebilirsin.</p>
+      <label class="btn btn-primary" for="fileInput" data-i18n="choosePhotos">Fotoğraf seç</label>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      <p class="hint" data-i18n="supportedFormats">Desteklenenler: JPG, PNG, WebP ve diğer tarayıcıda açılabilen görseller.</p>
+    </div>
+    <div class="list-head">
+      <span id="fileCount" class="muted"></span>
+      <button type="button" id="clearBtn" class="btn btn-ghost" hidden data-i18n="clearAll">Tümünü temizle</button>
+    </div>
+    <p id="emptyState" class="muted" data-i18n="noFiles">Henüz fotoğraf eklenmedi. Başlamak için en az bir fotoğraf seç.</p>
+    <ul id="fileList" class="file-list"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle" data-i18n="settings">Ayarlar</h2>
+
+    <div class="field">
+      <label for="formatSelect" data-i18n="outputFormat">Çıktı biçimi</label>
+      <select id="formatSelect">
+        <option value="original" data-i18n="formatOriginal">Orijinal biçim</option>
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="qualityRange"><span data-i18n="quality">Kalite</span>: <output id="qualityVal">80</output></label>
+      <input id="qualityRange" type="range" min="10" max="100" step="1" value="80">
+      <p id="qualityHint" class="hint" data-i18n="qualityHintPng">Not: PNG kayıpsızdır; kalite ayarı PNG çıktısında uygulanmaz.</p>
+    </div>
+
+    <h3 data-i18n="resize">Boyutlandırma</h3>
+    <label class="check"><input type="checkbox" id="resizeEnabled"> <span data-i18n="resizeEnabled">Boyutlandırmayı etkinleştir</span></label>
+    <div class="row" id="resizeRow">
+      <div class="field grow">
+        <label for="widthInput" data-i18n="width">Genişlik (px)</label>
+        <input id="widthInput" type="number" min="1" max="20000" inputmode="numeric" placeholder="1200">
+      </div>
+      <div class="field grow">
+        <label for="heightInput" data-i18n="height">Yükseklik (px)</label>
+        <input id="heightInput" type="number" min="1" max="20000" inputmode="numeric" placeholder="900">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="lockRatio" checked> <span data-i18n="lockRatio">En-boy oranını kilitle</span></label>
+    <p class="hint" data-i18n="widthPreset">Hazır genişlikler</p>
+    <div class="chips" id="presetChips">
+      <button type="button" class="chip preset-btn" data-width="1920">1920</button>
+      <button type="button" class="chip preset-btn" data-width="1280">1280</button>
+      <button type="button" class="chip preset-btn" data-width="800">800</button>
+      <button type="button" class="chip preset-btn" data-width="512">512</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="cropTitle">
+    <h2 id="cropTitle" data-i18n="crop">Kırpma</h2>
+    <p class="hint" data-i18n="cropHint">Kırpma alanı seçili fotoğrafa uygulanır. Alanı sürükleyerek taşıyabilir, köşesinden çekerek boyutunu değiştirebilirsin. Dokunmatikte de çalışır.</p>
+    <p id="cropNoImage" class="muted" data-i18n="noImageSelected">Kırpma için listeden bir fotoğraf seç.</p>
+    <div id="cropEditor" hidden>
+      <p id="cropInfo" class="hint"></p>
+      <div class="crop-tools">
+        <label><span data-i18n="crop">Kırpma</span>
+          <select id="cropRatio">
+            <option value="free" data-i18n="cropFree">Serbest</option>
+            <option value="1:1">1:1</option>
+            <option value="4:3">4:3</option>
+            <option value="3:2">3:2</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </label>
+        <button type="button" id="cropResetBtn" class="btn btn-ghost" data-i18n="cropReset">Kırpmayı sıfırla</button>
+        <button type="button" id="cropApplyBtn" class="btn btn-primary" data-i18n="cropApply">Kırpmayı uygula</button>
+      </div>
+      <div id="cropImgWrap" class="crop-wrap">
+        <img id="cropImg" alt="">
+        <div id="cropBox" class="crop-box" tabindex="0">
+          <span class="crop-handle tl" data-pos="tl"></span>
+          <span class="crop-handle tr" data-pos="tr"></span>
+          <span class="crop-handle bl" data-pos="bl"></span>
+          <span class="crop-handle br" data-pos="br"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card actions-card" aria-labelledby="processTitle">
+    <h2 id="processTitle" data-i18n="process">İşle ve indir</h2>
+    <p class="hint" data-i18n="processHint">Seçili ayarlarla tüm fotoğraflar işlenir. Sonuçlar büyüklük karşılaştırmasıyla listelenir; her birini tek tek indirebilirsin.</p>
+    <div class="action-grid">
+      <button type="button" id="processBtn" class="btn btn-primary btn-big" data-i18n="process">İşle ve indir</button>
+      <button type="button" id="zipBtn" class="btn btn-big" data-i18n="downloadZip">Tümünü ZIP indir</button>
+      <button type="button" id="pdfBtn" class="btn btn-big" data-i18n="makePdf">PDF oluştur</button>
+    </div>
+    <p class="hint" data-i18n="zipHint">Ayarlar uygulanmış dosyaların ZIP paketi indirilir.</p>
+    <p class="hint" data-i18n="pdfHint">Tüm fotoğraflar tek PDF belgesinde, sırayla sayfa sayfa dizilir.</p>
+    <div id="progressWrap" class="progress-wrap" hidden>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <span id="actionStatus" class="muted"></span>
+    </div>
+    <div id="errorBox" class="error-box" role="alert" hidden></div>
+  </section>
+
+  <section class="card" id="resultsSection" aria-labelledby="resultsTitle" hidden>
+    <h2 id="resultsTitle" data-i18n="results">Sonuçlar</h2>
+    <ul id="resultsList" class="results-list"></ul>
+  </section>
+
+  <section class="card install-card" aria-labelledby="installTitle">
+    <h2 id="installTitle" data-i18n="installApp">Ana ekrana ekle</h2>
+    <p class="hint" data-i18n="installHint">Bu uygulama PWA'dır: bir kez açtıktan sonra internet olmadan da çalışır ve ana ekrana eklenebilir.</p>
+    <p class="hint" data-i18n="installAndroid">Android (Chrome): menüden “Ana ekrana ekle”yi seç.</p>
+    <p class="hint" data-i18n="installIos">iPhone (Safari): Paylaş düğmesinden “Ana Ekrana Ekle”yi seç.</p>
+    <p class="hint privacy" data-i18n="privacyNote">Gizlilik: Tüm işlemler bu cihazın tarayıcısında yapılır. Fotoğrafların hiçbir sunucuya gönderilmez.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p data-i18n="footerNote">Cep Atölyesi · tarayıcıda çalışır, dosyan sunucuya gitmez.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="i18n.js"></script>
+<script src="libs/jszip.min.js"></script>
+<script src="libs/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
